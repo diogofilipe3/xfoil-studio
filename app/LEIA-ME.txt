@@ -1,7 +1,8 @@
-XFOIL Studio 1.2
+XFOIL Studio 1.3
 ================
 
-Interface gráfica para o XFOIL 6.99, em português.
+Interface gráfica para o XFOIL 6.99, em português e em inglês.
+English: see README.txt.
 
 COMO ABRIR
   1. Extrai a pasta inteira do .zip para onde quiseres.
@@ -10,6 +11,11 @@ COMO ABRIR
   A aplicação não tem assinatura digital, por isso o Windows pode mostrar
   um aviso na primeira vez: "Mais informações" e depois "Executar mesmo assim".
   A pasta "_internal" tem de ficar ao lado do .exe.
+
+O QUE MUDOU NA 1.3
+  - Modo inglês. Muda em Ver > Língua (Language). A aplicação volta a abrir com
+    o mesmo projeto. Quem já usava a aplicação continua em português.
+  - Os cálculos não mudaram: os números são iguais aos da 1.2.
 
 PRIMEIROS PASSOS
   Carrega em F1 dentro da aplicação para o guia rápido.

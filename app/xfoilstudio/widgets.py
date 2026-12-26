@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QDoubleS
                                QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout, QWidget)
 
 from . import engine as E
+from .idioma import _t
 
 
 class Num(QDoubleSpinBox):
@@ -207,18 +208,18 @@ class TableDialog(QDialog):
                 it = QTableWidgetItem(fmts[j].format(v))
                 it.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 self.t.setItem(i, j, it)
-        b1, b2 = QPushButton("Copiar tudo"), QPushButton("Guardar CSV…")
+        b1, b2 = QPushButton(_t("Copiar tudo")), QPushButton(_t("Guardar CSV…"))
         b1.clicked.connect(self.copy)
         b2.clicked.connect(self.save)
         row = QHBoxLayout()
         row.addWidget(b1)
         row.addWidget(b2)
         if on_delete:
-            b3 = QPushButton("Remover linhas selecionadas")
+            b3 = QPushButton(_t("Remover linhas selecionadas"))
             b3.clicked.connect(self.delete)
             row.addWidget(b3)
         row.addStretch()
-        b4 = QPushButton("Fechar")
+        b4 = QPushButton(_t("Fechar"))
         b4.clicked.connect(self.accept)
         row.addWidget(b4)
         lay = QVBoxLayout(self)
@@ -235,7 +236,7 @@ class TableDialog(QDialog):
         QApplication.clipboard().setText(self.text("\t"))
 
     def save(self):
-        p, _ = QFileDialog.getSaveFileName(self, "Guardar CSV", "", "CSV (*.csv)")
+        p, _ = QFileDialog.getSaveFileName(self, _t("Guardar CSV"), "", "CSV (*.csv)")
         if p:
             with open(p, "w", encoding="utf-8-sig", newline="") as f:
                 f.write(self.text(","))
@@ -251,7 +252,7 @@ class TableDialog(QDialog):
 def ok_cancel(dlg, ok="OK"):
     bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
     bb.button(QDialogButtonBox.Ok).setText(ok)
-    bb.button(QDialogButtonBox.Cancel).setText("Cancelar")
+    bb.button(QDialogButtonBox.Cancel).setText(_t("Cancelar"))
     bb.accepted.connect(dlg.accept)
     bb.rejected.connect(dlg.reject)
     return bb

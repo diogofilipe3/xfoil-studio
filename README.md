@@ -1,24 +1,26 @@
 # XFOIL Studio
 
-Interface gráfica, em português, para o XFOIL 6.99. Versão 1.2, para Windows.
+Graphical interface for XFOIL 6.99. Version 1.3, for Windows.
 
-*A Portuguese-language Windows GUI for XFOIL 6.99: operating points, polars, geometry editing, inverse design and the full original console. All results come from the unmodified `xfoil.exe`, which is not included here; `obter_programas.py` downloads it from the official MIT page.*
+![NACA 4412 at 4°: pressure, boundary layer and angle of attack](docs/point.png)
 
-![NACA 4412 a 4°: pressão, camada limite e ângulo de ataque](docs/ponto.png)
+![Polars of an airfoil, upright and inverted](docs/polars.png)
 
-![Polares de um perfil direito e invertido](docs/polares.png)
+## What it does
 
-## O que faz
+- **Point:** lift, drag, pressure and boundary layer at one angle or one CL.
+- **Polars:** many angles and several Reynolds numbers in one go, to compare airfoils.
+- **Geometry:** flap, thickness, camber, invert the airfoil, or drag the contour with the mouse.
+- **Inverse design:** draw the surface velocity you want and XFOIL finds the shape.
+- **XFOIL console:** the original program, for any command.
 
-- **Ponto:** força, resistência, pressão e camada limite a um ângulo ou a um CL.
-- **Polares:** muitos ângulos e vários Reynolds de uma vez, para comparar perfis.
-- **Geometria:** flap, espessura, flecha, inverter o perfil, ou arrastar o contorno com o rato.
-- **Projeto inverso:** desenhas a velocidade na superfície e o XFOIL encontra a forma.
-- **Consola XFOIL:** o programa original, para qualquer comando.
+All results come from the original, unmodified `xfoil.exe`.
 
-## Como correr
+The app is in English and Portuguese: **View > Language**. The code comments are in Portuguese.
 
-Precisas do [Python 3.12](https://www.python.org/downloads/) em Windows de 64 bits.
+## How to run it
+
+Requires [Python 3.12](https://www.python.org/downloads/) on 64-bit Windows.
 
 ```
 git clone https://github.com/diogofilipe3/xfoil-studio.git
@@ -26,35 +28,36 @@ cd xfoil-studio
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python obter_programas.py
+python get_programs.py
 python app/run.py
 ```
 
-O `obter_programas.py` descarrega o XFOIL dos sites oficiais e confere cada ficheiro antes de o usar. Os programas de cálculo **não estão neste repositório**.
+`get_programs.py` downloads XFOIL from the official sites and checks each file before using it. The calculation programs are **not in this repository**.
 
-Para fazer um `.exe`, usa `bash build.sh <pasta de trabalho>` (Git Bash).
+To build an `.exe`, run `bash build.sh <work folder>` (Git Bash).
 
-## Limites
+## Limits
 
-- É um cálculo 2D de um só perfil: não conta com as pontas da asa, o chão ou outros perfis.
-- Há ângulos em que o XFOIL não converge, sobretudo perto da perda. A aplicação avisa.
-- Só foi testada num computador, com Windows 11.
+- It is a 2D calculation of a single airfoil: no wing tips, ground or other airfoils.
+- XFOIL does not converge at some angles, mostly near stall. The app tells you.
+- Only tested on one computer, with Windows 11.
 
-## Testes
+## Tests
 
 ```
 python tests/t_engine.py
 python tests/t_ui.py project
+python tests/t_ingles.py
 ```
 
-O `t_pacote.py` testa o `.zip` final.
+`t_pacote.py` tests the final `.zip`.
 
-## Licença
+## License
 
 Copyright (C) 2026 diogofilipe3
 
-Software livre: podes usá-lo, mudá-lo e partilhá-lo nos termos da [GNU GPL 3 ou posterior](LICENSE). Vem sem qualquer garantia.
+Free software: you can use, change and share it under the terms of the [GNU GPL 3 or later](LICENSE). It comes with no warranty.
 
-Os programas de cálculo e as bibliotecas são de outros autores e mantêm as licenças deles: ver [TERCEIROS.md](TERCEIROS.md). Este projeto é independente: não é feito nem aprovado pelos autores do XFOIL.
+The calculation programs and libraries belong to other authors and keep their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md). This is an independent project, not made or endorsed by the authors of XFOIL.
 
-Feito com a ajuda do Claude, da Anthropic.
+Made with the help of Claude, by Anthropic.

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QFormLayout, QHB
 from . import engine as E
 from .plots import Plot
 from .widgets import Num, fmt_re, ok_cancel
+from .idioma import _t
 
 
 def default_library():
@@ -20,16 +21,16 @@ def default_library():
 
 
 class LibraryDialog(QDialog):
-    def __init__(self, parent, folder, title="Biblioteca de perfis", ok="Usar este perfil"):
+    def __init__(self, parent, folder, title=_t("Biblioteca de perfis"), ok=_t("Usar este perfil")):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.resize(860, 540)
         self.folder, self.result_airfoil, self.names = folder, None, []
         self.path_lb = QLabel()
         self.path_lb.setObjectName("muted")
-        b = QPushButton("Escolher pasta…")
+        b = QPushButton(_t("Escolher pasta…"))
         b.clicked.connect(self.pick)
-        self.search = QLineEdit(placeholderText="Procurar por nome de ficheiro, p. ex. e387 ou naca")
+        self.search = QLineEdit(placeholderText=_t("Procurar por nome de ficheiro, p. ex. e387 ou naca"))
         self.search.textChanged.connect(self.refill)
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self.preview)
@@ -55,7 +56,7 @@ class LibraryDialog(QDialog):
         self.scan()
 
     def pick(self):
-        d = QFileDialog.getExistingDirectory(self, "Pasta com ficheiros .dat", self.folder)
+        d = QFileDialog.getExistingDirectory(self, _t("Pasta com ficheiros .dat"), self.folder)
         if d:
             self.folder = d
             self.scan()
@@ -65,8 +66,8 @@ class LibraryDialog(QDialog):
         if self.folder and os.path.isdir(self.folder):
             self.names = sorted((n for n in os.listdir(self.folder)
                                  if n.lower().endswith((".dat", ".txt", ".cor"))), key=str.lower)
-        self.path_lb.setText(f"{self.folder}  ({len(self.names)} perfis)" if self.folder else
-                             "Escolhe uma pasta com ficheiros de coordenadas (.dat).")
+        self.path_lb.setText(_t("{0}  ({1} perfis)").format(self.folder, len(self.names)) if self.folder else
+                             _t("Escolhe uma pasta com ficheiros de coordenadas (.dat)."))
         self.refill()
 
     def refill(self):
@@ -79,7 +80,7 @@ class LibraryDialog(QDialog):
             self.list.setCurrentRow(0)
         else:
             self.result_airfoil = None
-            self.plot.set_data([], empty="Nenhum perfil encontrado" if self.names else "Sem perfis nesta pasta")
+            self.plot.set_data([], empty=_t("Nenhum perfil encontrado") if self.names else _t("Sem perfis nesta pasta"))
             self.info.setText("")
 
     def preview(self, it, _=None):
@@ -90,13 +91,12 @@ class LibraryDialog(QDialog):
             p = E.geometry_params(xy)
         except Exception as ex:
             self.result_airfoil = None
-            self.plot.set_data([], empty="Ficheiro ilegível")
+            self.plot.set_data([], empty=_t("Ficheiro ilegível"))
             self.info.setText(str(ex))
             return
         self.result_airfoil = (name, xy)
         self.plot.set_data([dict(x=xy[:, 0], y=xy[:, 1], slot=0, fill=True)])
-        self.info.setText(f"{name}\nEspessura {p['thickness']*100:.2f} % em x/c = {p['x_thickness']:.2f}.  "
-                          f"Flecha {p['camber']*100:.2f} %.  {len(xy)} pontos.")
+        self.info.setText(_t("{0}\nEspessura {1:.2f} % em x/c = {2:.2f}.  Flecha {3:.2f} %.  {4} pontos.").format(name, p['thickness']*100, p['x_thickness'], p['camber']*100, len(xy)))
 
 
 class ReynoldsDialog(QDialog):
@@ -104,15 +104,15 @@ class ReynoldsDialog(QDialog):
 
     def __init__(self, parent, type_=1):
         super().__init__(parent)
-        self.setWindowTitle("Calcular Reynolds e Mach")
+        self.setWindowTitle(_t("Calcular Reynolds e Mach"))
         self.kind = QComboBox()
-        self.kind.addItems(["Tipo 1: velocidade e corda fixas", "Tipo 2: voo nivelado, sustentação fixa",
-                            "Tipo 3: sustentação e velocidade fixas, corda variável"])
+        self.kind.addItems([_t("Tipo 1: velocidade e corda fixas"), _t("Tipo 2: voo nivelado, sustentação fixa"),
+                            _t("Tipo 3: sustentação e velocidade fixas, corda variável")])
         self.kind.setCurrentIndex(type_ - 1)
         self.v = Num(15, 0.01, 340, 1, 3, suffix=" m/s")
         self.c = Num(200, 0.1, 1e5, 10, 2, suffix=" mm")
-        self.h = Num(0, 0, 11000, 100, 0, "Atmosfera padrão ISA até 11 km", " m")
-        self.dt = Num(0, -60, 60, 1, 1, "Diferença em relação à temperatura ISA", " °C")
+        self.h = Num(0, 0, 11000, 100, 0, _t("Atmosfera padrão ISA até 11 km"), " m")
+        self.dt = Num(0, -60, 60, 1, 1, _t("Diferença em relação à temperatura ISA"), " °C")
         self.w = Num(2, 0.001, 1e6, 0.1, 3, suffix=" kg")
         self.s = Num(0.3, 1e-4, 1e4, 0.05, 4, suffix=" m²")
         self.ar = Num(8, 0.1, 100, 0.5, 2)
@@ -122,16 +122,16 @@ class ReynoldsDialog(QDialog):
         self.note.setObjectName("muted")
         self.note.setWordWrap(True)
         self.f = QFormLayout()
-        for lb, w in (("Tipo de polar", self.kind), ("Velocidade", self.v), ("Corda", self.c),
-                      ("Massa", self.w), ("Área da asa", self.s), ("Alongamento", self.ar),
-                      ("Altitude", self.h), ("Desvio de temperatura", self.dt)):
+        for lb, w in ((_t("Tipo de polar"), self.kind), (_t("Velocidade"), self.v), (_t("Corda"), self.c),
+                      (_t("Massa"), self.w), (_t("Área da asa"), self.s), (_t("Alongamento"), self.ar),
+                      (_t("Altitude"), self.h), (_t("Desvio de temperatura"), self.dt)):
             self.f.addRow(lb, w)
             (w.currentIndexChanged if w is self.kind else w.valueChanged).connect(self.calc)
         lay = QVBoxLayout(self)
         lay.addLayout(self.f)
         lay.addWidget(self.out)
         lay.addWidget(self.note)
-        lay.addWidget(ok_cancel(self, "Usar estes valores"))
+        lay.addWidget(ok_cancel(self, _t("Usar estes valores")))
         self.calc()
 
     def calc(self):
@@ -157,52 +157,58 @@ class ReynoldsDialog(QDialog):
             names = "Re·CL", "Mach"
         self.type = t
         self.out.setText(f"{names[0]} = {fmt_re(self.re)}     {names[1]} = {self.mach:.3f}")
-        self.note.setText(f"Ar: ρ = {rho:.4f} kg/m³,  μ = {mu:.3e} Pa·s,  velocidade do som = {a:.1f} m/s")
+        self.note.setText(_t("Ar: ρ = {0:.4f} kg/m³,  μ = {1:.3e} Pa·s,  velocidade do som = {2:.1f} m/s").format(rho, mu, a))
 
 
-GUIDE = """
-<h3>Percurso habitual</h3>
-<ol>
-<li><b>Perfil.</b> Escreve um código NACA, abre um ficheiro .dat ou escolhe na Biblioteca.</li>
-<li><b>Condições.</b> Indica o Reynolds e o Ncrit. Se só sabes a velocidade e a corda, usa «Calcular Re…».</li>
-<li><b>Ponto.</b> Vê a pressão e a camada limite para um ângulo de ataque.</li>
-<li><b>Polares.</b> Varre os ângulos e compara Reynolds ou perfis diferentes no mesmo gráfico.</li>
-</ol>
-<h3>Asa de carro (força para baixo)</h3>
-<p>Na Geometria, carrega em «Inverter perfil». A força para baixo é o CL negativo e cresce com ângulos negativos:
-nas Polares, varre por exemplo de -16 a 6 e lê as colunas «Força para baixo». O XFOIL não inclui o efeito do solo,
-a asa finita nem flaps com fenda.</p>
-<h3>Gráficos</h3>
-<p>No Ponto, a linha vermelha sobre o perfil é a direção do vento, inclinada do ângulo α:
-positivo, o vento vem de baixo; negativo, vem de cima.</p>
-<p>Roda do rato para ampliar, arrastar para mover, duplo clique para repor. Passa o rato sobre uma curva para ler valores.</p>
-<h3>Quando um ponto não converge</h3>
-<ul>
-<li>É normal depois da perda: o escoamento muito separado sai do âmbito do XFOIL.</li>
-<li>Aumenta o número de iterações ou de painéis (secções à esquerda).</li>
-<li>Com Reynolds abaixo de 100 000, põe a aceleração viscosa a 0.</li>
-<li>Em perfis com poucos pontos no bordo de ataque (Eppler, Selig), aplica «Suavizar cantos» na Geometria.</li>
-</ul>
-<h3>Limites do método</h3>
-<p>O XFOIL calcula perfis isolados em regime subsónico. Perto da perda e em regime transónico a exatidão
-degrada-se: confirma esses casos com outro método.</p>
-<h3>De onde vêm os números</h3>
-<p>Todos os coeficientes são calculados pelo xfoil.exe original. Em Ver › Comandos enviados ao XFOIL podes ler
-o guião exato de cada cálculo e a resposta completa. A Consola XFOIL dá acesso direto a todos os comandos,
-incluindo os que precisam da janela gráfica original (QDES, MODI, ANNO, HARD).</p>
-<h3>Onde está cada comando do XFOIL</h3>
-<table cellpadding="3">
-<tr><td><b>NACA, LOAD</b></td><td>Perfil</td></tr>
-<tr><td><b>PPAR, PANE, PCOP</b></td><td>Painéis</td></tr>
-<tr><td><b>VISC, RE, MACH, TYPE, ITER, VPAR (N, XTR, VACC), DAMP, XYCM</b></td><td>Condições</td></tr>
-<tr><td><b>ALFA, CL, CLI, CPWR, DUMP, VPLO, CPMN, VELS, FMOM, CREF</b></td><td>Ponto</td></tr>
-<tr><td><b>ASEQ, CSEQ, PACC, PWRT, PGET, RGET, PREM, CINC, HINC</b></td><td>Polares</td></tr>
-<tr><td><b>GDES: TSET, TFAC, HIGH, LERA, TGAP, FLAP, SCAL, TRAN, ADEG, DERO, UNIT, LINS, CADD, CAMB, MODI; INTE, BEND</b></td><td>Geometria</td></tr>
-<tr><td><b>MDES: QSET, MODI, FILT, SYMM, EXEC</b></td><td>Projeto inverso</td></tr>
-<tr><td><b>SAVE, PSAV, ISAV</b></td><td>Ficheiro › Exportar perfil</td></tr>
-<tr><td><b>QDES e tudo o resto</b></td><td>Consola XFOIL</td></tr>
-</table>
-"""
+GUIDE = _t("\n"
+           "<h3>Percurso habitual</h3>\n"
+           "<ol>\n"
+           "<li><b>Perfil.</b> Escreve um código NACA, abre um ficheiro .dat ou escolhe na Biblioteca.</li>\n"
+           "<li><b>Condições.</b> Indica o Reynolds e o Ncrit. Se só sabes a velocidade e a corda, usa «Calcular "
+           "Re…».</li>\n"
+           "<li><b>Ponto.</b> Vê a pressão e a camada limite para um ângulo de ataque.</li>\n"
+           "<li><b>Polares.</b> Varre os ângulos e compara Reynolds ou perfis diferentes no mesmo gráfico.</li>\n"
+           "</ol>\n"
+           "<h3>Asa de carro (força para baixo)</h3>\n"
+           "<p>Na Geometria, carrega em «Inverter perfil». A força para baixo é o CL negativo e cresce com ângulos "
+           "negativos:\n"
+           "nas Polares, varre por exemplo de -16 a 6 e lê as colunas «Força para baixo». O XFOIL não inclui o efeito do "
+           "solo,\n"
+           "a asa finita nem flaps com fenda.</p>\n"
+           "<h3>Gráficos</h3>\n"
+           "<p>No Ponto, a linha vermelha sobre o perfil é a direção do vento, inclinada do ângulo α:\n"
+           "positivo, o vento vem de baixo; negativo, vem de cima.</p>\n"
+           "<p>Roda do rato para ampliar, arrastar para mover, duplo clique para repor. Passa o rato sobre uma curva para "
+           "ler valores.</p>\n"
+           "<h3>Quando um ponto não converge</h3>\n"
+           "<ul>\n"
+           "<li>É normal depois da perda: o escoamento muito separado sai do âmbito do XFOIL.</li>\n"
+           "<li>Aumenta o número de iterações ou de painéis (secções à esquerda).</li>\n"
+           "<li>Com Reynolds abaixo de 100 000, põe a aceleração viscosa a 0.</li>\n"
+           "<li>Em perfis com poucos pontos no bordo de ataque (Eppler, Selig), aplica «Suavizar cantos» na "
+           "Geometria.</li>\n"
+           "</ul>\n"
+           "<h3>Limites do método</h3>\n"
+           "<p>O XFOIL calcula perfis isolados em regime subsónico. Perto da perda e em regime transónico a exatidão\n"
+           "degrada-se: confirma esses casos com outro método.</p>\n"
+           "<h3>De onde vêm os números</h3>\n"
+           "<p>Todos os coeficientes são calculados pelo xfoil.exe original. Em Ver › Comandos enviados ao XFOIL podes "
+           "ler\n"
+           "o guião exato de cada cálculo e a resposta completa. A Consola XFOIL dá acesso direto a todos os comandos,\n"
+           "incluindo os que precisam da janela gráfica original (QDES, MODI, ANNO, HARD).</p>\n"
+           "<h3>Onde está cada comando do XFOIL</h3>\n"
+           '<table cellpadding="3">\n'
+           "<tr><td><b>NACA, LOAD</b></td><td>Perfil</td></tr>\n"
+           "<tr><td><b>PPAR, PANE, PCOP</b></td><td>Painéis</td></tr>\n"
+           "<tr><td><b>VISC, RE, MACH, TYPE, ITER, VPAR (N, XTR, VACC), DAMP, XYCM</b></td><td>Condições</td></tr>\n"
+           "<tr><td><b>ALFA, CL, CLI, CPWR, DUMP, VPLO, CPMN, VELS, FMOM, CREF</b></td><td>Ponto</td></tr>\n"
+           "<tr><td><b>ASEQ, CSEQ, PACC, PWRT, PGET, RGET, PREM, CINC, HINC</b></td><td>Polares</td></tr>\n"
+           "<tr><td><b>GDES: TSET, TFAC, HIGH, LERA, TGAP, FLAP, SCAL, TRAN, ADEG, DERO, UNIT, LINS, CADD, CAMB, MODI; "
+           "INTE, BEND</b></td><td>Geometria</td></tr>\n"
+           "<tr><td><b>MDES: QSET, MODI, FILT, SYMM, EXEC</b></td><td>Projeto inverso</td></tr>\n"
+           "<tr><td><b>SAVE, PSAV, ISAV</b></td><td>Ficheiro › Exportar perfil</td></tr>\n"
+           "<tr><td><b>QDES e tudo o resto</b></td><td>Consola XFOIL</td></tr>\n"
+           "</table>\n")
 
 
 class TextDialog(QDialog):
@@ -221,7 +227,7 @@ class TextDialog(QDialog):
             w = QPlainTextEdit(text)
             w.setReadOnly(True)
             w.setObjectName("mono")
-            find = QLineEdit(placeholderText="Procurar no texto e premir Enter")
+            find = QLineEdit(placeholderText=_t("Procurar no texto e premir Enter"))
             find.returnPressed.connect(lambda: self._find(w, find.text()))
             lay.addWidget(find)
         lay.addWidget(w)

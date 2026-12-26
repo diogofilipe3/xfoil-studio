@@ -21,6 +21,8 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
+from .idioma import _t
+
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 MAX_PANELS = 494        # IQX - 6 no XFOIL 6.99
 MAX_COORDS = 480
@@ -123,12 +125,12 @@ def _floats(line):
     return out
 
 
-def parse_airfoil(text: str, fallback="Perfil"):
+def parse_airfoil(text: str, fallback=_t("Perfil")):
     """Lê formatos Selig, Lednicer, simples, ISES e MSES. Devolve (nome, coords)."""
     lines = [l.strip() for l in text.replace("\r", "\n").split("\n")]
     lines = [l for l in lines if l and l[0] not in "#!"]
     if not lines:
-        raise ValueError("O ficheiro está vazio.")
+        raise ValueError(_t("O ficheiro está vazio."))
     name = fallback
     first = _floats(lines[0])
     if first is None or len(first) < 2:
@@ -147,7 +149,7 @@ def parse_airfoil(text: str, fallback="Perfil"):
             break
         pts.append((v[0], v[1]))
     if len(pts) < 5:
-        raise ValueError("Não encontrei coordenadas suficientes neste ficheiro.")
+        raise ValueError(_t("Não encontrei coordenadas suficientes neste ficheiro."))
     a = np.array(pts, float)
 
     # Lednicer: 1.ª linha = nº de pontos por superfície, depois LE->TE duas vezes
@@ -352,7 +354,7 @@ class Session:
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                  creationflags=NO_WINDOW)
         except OSError as e:
-            raise XfoilError(f"Não consegui iniciar o XFOIL em:\n{self.exe}\n\n{e}")
+            raise XfoilError(_t("Não consegui iniciar o XFOIL em:\n{0}\n\n{1}").format(self.exe, e))
         if job:
             job.add(p)
         box = {}
@@ -372,7 +374,7 @@ class Session:
         if job:
             job.remove(p)
             if job.cancelled:
-                raise Cancelled("Cancelado.")
+                raise Cancelled(_t("Cancelado."))
         out = (box.get("out") or b"").decode("latin-1").replace("\r\n", "\n")
         self.last = dict(script=script, output=out, rc=p.returncode, timed_out=timed_out)
         return out
@@ -445,7 +447,7 @@ def parse_polar(text):
                 cols[k] = a[:, j]
             break
     if keys is None:
-        raise ValueError("Este ficheiro não parece ser uma polar do XFOIL.")
+        raise ValueError(_t("Este ficheiro não parece ser uma polar do XFOIL."))
     return head, cols
 
 
@@ -532,14 +534,13 @@ class Engine:
         with Session(self.exe) as s:
             cmds = design_commands(d, s.wd) + ["SAVE panel.dat", "BEND"]
             out = s.run(cmds, job, timeout=30)
-            self._log(s, "Geometria")
+            self._log(s, _t("Geometria"))
             try:
                 _, xy = parse_airfoil(s.read("panel.dat"))
             except (OSError, ValueError):
-                raise XfoilError("O XFOIL não conseguiu gerar este perfil. "
-                                 "Verifica o código NACA, o ficheiro ou a última modificação.")
+                raise XfoilError(_t("O XFOIL não conseguiu gerar este perfil. Verifica o código NACA, o ficheiro ou a última modificação."))
             if len(xy) < 10 or not np.all(np.isfinite(xy)):
-                raise XfoilError("A geometria resultante não é válida.")
+                raise XfoilError(_t("A geometria resultante não é válida."))
             gp = geometry_params(xy)
             gp["n"] = len(xy)
             return dict(xy=xy, params=gp, bend=parse_bend(out))
@@ -547,9 +548,9 @@ class Engine:
     def export(self, d: Design, path, fmt="SAVE"):
         with Session(self.exe) as s:
             s.run(design_commands(d, s.wd) + [f"{fmt} out.dat"], timeout=30)
-            self._log(s, "Exportar perfil")
+            self._log(s, _t("Exportar perfil"))
             if not os.path.exists(s.path("out.dat")):
-                raise XfoilError("O XFOIL não gravou o ficheiro.")
+                raise XfoilError(_t("O XFOIL não gravou o ficheiro."))
             shutil.copyfile(s.path("out.dat"), path)
 
     # -- ponto único -------------------------------------------------------
@@ -585,10 +586,10 @@ class Engine:
             if d.has_flap:
                 cmds.append("FMOM")
             out = s.run(cmds, job, timeout=40 + 3 * len(run_cmds))
-            self._log(s, "Ponto de análise")
+            self._log(s, _t("Ponto de análise"))
             if s.last["timed_out"]:
-                raise XfoilError("O XFOIL ficou bloqueado neste ponto e foi interrompido. Costuma acontecer com formas "
-                                 "irregulares: revê a última modificação do perfil ou aplica «Suavizar cantos» na Geometria.")
+                raise XfoilError(_t("O XFOIL ficou bloqueado neste ponto e foi interrompido. Costuma acontecer com formas irregulares: revê a "
+                                    "última modificação do perfil ou aplica «Suavizar cantos» na Geometria."))
             res = dict(converged=False, viscous=c.viscous, ramped=False, output=out)
             try:
                 _, cols = parse_polar(s.read("pol.txt"))
@@ -643,7 +644,7 @@ class Engine:
             a0, a1 = a1, a0
         targets = self.sweep_values(a0, a1, da)
         if len(targets) > 700:
-            raise XfoilError("Demasiados pontos: aumenta o passo ou reduz o intervalo.")
+            raise XfoilError(_t("Demasiados pontos: aumenta o passo ou reduz o intervalo."))
         key = "alpha" if var == "ALFA" else "cl"
         # Começa no valor mais próximo de zero e afasta-se para cada lado
         i0 = int(np.argmin(np.abs(targets)))
@@ -712,13 +713,13 @@ class Engine:
             pan = "PCOP" if d.paneling.use_file_points else "PANE"
             s.run(design_commands(d, s.wd) + [pan, "OPER", f"ALFA {g(alpha)}", "", "MDES", "WRIT", "q.dat"],
                   job, timeout=30)
-            self._log(s, "Ler distribuição de velocidade")
+            self._log(s, _t("Ler distribuição de velocidade"))
             try:
                 q = load_table(s.read("q.dat"), 2)
             except OSError:
                 q = np.empty((0, 2))
             if len(q) < 10:
-                raise XfoilError("O MDES não devolveu a distribuição de velocidade.")
+                raise XfoilError(_t("O MDES não devolveu a distribuição de velocidade."))
             return q
 
 

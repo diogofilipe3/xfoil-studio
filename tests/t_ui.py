@@ -2,6 +2,7 @@
 # Copyright (C) 2026 diogofilipe3
 """Testes da interface. Uso: python tests/t_ui.py <grupo>"""
 import json, os, sys, tempfile, time
+os.environ.setdefault('FOIL_LANG', 'pt')
 sys.path.insert(0, 'app')
 import numpy as np
 import pyqtgraph as pg
