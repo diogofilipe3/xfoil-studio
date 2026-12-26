@@ -1,0 +1,12 @@
+# programas de terceiros: ver obter_programas.py
+app/engine/
+app/cfd/
+
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+shots/*
+!shots/.gitkeep
+*.zip

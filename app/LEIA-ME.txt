@@ -1,0 +1,34 @@
+XFOIL Studio 1.2
+================
+
+Interface gráfica para o XFOIL 6.99, em português.
+
+COMO ABRIR
+  1. Extrai a pasta inteira do .zip para onde quiseres.
+  2. Abre "XFOIL Studio.exe". Não precisa de instalação nem de Internet.
+
+  A aplicação não tem assinatura digital, por isso o Windows pode mostrar
+  um aviso na primeira vez: "Mais informações" e depois "Executar mesmo assim".
+  A pasta "_internal" tem de ficar ao lado do .exe.
+
+PRIMEIROS PASSOS
+  Carrega em F1 dentro da aplicação para o guia rápido.
+
+DE ONDE VÊM OS NÚMEROS
+  Todos os cálculos são feitos pelo xfoil.exe original, sem alterações,
+  incluído em _internal\engine. Ver > Comandos enviados ao XFOIL (Ctrl+K)
+  mostra o guião exato de cada cálculo e a resposta completa.
+
+FICHEIROS CRIADOS
+  Projetos (.xfs), perfis e polares ficam onde os gravares.
+  A Consola XFOIL trabalha em Documentos\XFOIL Studio.
+
+LICENÇAS
+  XFOIL Studio (c) 2026 diogofilipe3, GNU GPL v3 ou posterior, sem qualquer garantia.
+  O texto está em _internal\docs\GPL-3.txt.
+  XFOIL (c) Mark Drela e Harold Youngren, licença GNU GPL v2 ou posterior.
+  O texto da licença está em _internal\docs\GPL-2.txt e o código-fonte em
+  "xfoil-6.99-codigo-fonte.zip", nesta pasta.
+  https://web.mit.edu/drela/Public/web/xfoil/
+  A interface usa Python, Qt/PySide6 (LGPL v3), pyqtgraph (MIT), NumPy (BSD)
+  e pywinpty (MIT).
